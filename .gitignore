@@ -1,0 +1,76 @@
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# LaTeX temporary files
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+
+# Generated PDFs and LaTeX source
+*.pdf
+*.tex
+
+# Media files
+*.mp4
+*.mp3
+*.png
+*.jpg
+*.jpeg
+
+# JSON data files (keep only templates/examples if needed)
+*.json
+# Uncomment to keep specific JSON templates:
+# !template.json
+# !example.json
+
+# Temporary directories
+temp/
+tmp/
+temp_audio/
+temp_video_assets/
+downloaded_images/
+output/
+
+# Debug files
+debug_*.txt
+debug_*.json
+*_raw*.txt
+
+# Test directories
+tests/
+
+# Specific large files
+pycdc
+poster_data.json
+generated_video.mp4
