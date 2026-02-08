@@ -7,9 +7,34 @@ import json
 import time
 import base64
 import os
+import sys
 import tempfile
 import asyncio
 import shutil
+
+# 🚀 SILENCE BROKEN PIPE ERRORS (for | head -100 etc.)
+# This ensures that even if stdout/stderr is closed, the app doesn't crash.
+class SilentStream:
+    def __init__(self, stream):
+        self.stream = stream
+    def write(self, data):
+        try: self.stream.write(data)
+        except BrokenPipeError: pass
+    def flush(self):
+        try: self.stream.flush()
+        except BrokenPipeError: pass
+    def __getattr__(self, name): return getattr(self.stream, name)
+
+sys.stdout = SilentStream(sys.stdout)
+sys.stderr = SilentStream(sys.stderr)
+
+# 🚀 DISABLE PROGRESS BARS
+os.environ["TQDM_DISABLE"] = "1"
+try:
+    import transformers.utils.logging as tf_logging
+    tf_logging.disable_progress_bar()
+except:
+    pass
 
 # Page config
 st.set_page_config(

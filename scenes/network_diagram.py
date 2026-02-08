@@ -1,6 +1,3 @@
-# Source Generated with Decompyle++
-# File: network_diagram.cpython-312.pyc (Python 3.12)
-
 '''
 Scene 24: Network Diagram
 Fixed 4-node network arrangement with specific connections.
@@ -11,25 +8,24 @@ from typing import Dict, List, Any
 def generate_network_diagram(slide = None):
     '''Generate network diagram scene.'''
     data = slide.get('content', { })
-    nodes = data.get('nodes', [
+    nodes = list(data.get('nodes', [
         'Node 1',
         'Node 2',
         'Node 3',
-        'Node 4'])
-    edges = data.get('edges', [
+        'Node 4']))
+    edges = list(data.get('edges', [
         'Edge 1',
         'Edge 2',
         'Edge 3',
         'Edge 4',
-        'Edge 5'])
-    if len(nodes) < 4:
-        nodes.append(f'''Node {len(nodes) + 1}''')
-        if len(nodes) < 4:
-            continue
-    if len(edges) < 5:
-        edges.append(f'''Edge {len(edges) + 1}''')
-        if len(edges) < 5:
-            continue
+        'Edge 5']))
+    
+    # Ensure minimum nodes/edges for the fixed layout without using continue outside a loop
+    while len(nodes) < 4:
+        nodes.append(f"Node {len(nodes) + 1}")
+    while len(edges) < 5:
+        edges.append(f"Edge {len(edges) + 1}")
+
     content = [
         '\\begin{center}']
     content.append('\\begin{adjustbox}{max width=0.95\\textwidth, max height=0.85\\textheight, keepaspectratio}')
@@ -51,4 +47,3 @@ def generate_network_diagram(slide = None):
     content.append('\\end{adjustbox}')
     content.append('\\end{center}')
     return content
-

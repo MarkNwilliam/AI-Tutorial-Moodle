@@ -1,6 +1,3 @@
-# Source Generated with Decompyle++
-# File: doa_diagram.cpython-312.pyc (Python 3.12)
-
 '''
 Scene 17: Direction-of-Arrival (DoA) Diagram
 Template-based matrix layout with decision/block nodes and legend tables.
@@ -37,14 +34,22 @@ def generate_doa_diagram(slide = None):
     content.append(f'''                    & \\node [block] (filtrado) {{{nodes.get('filtrado', '')}}}; & \\\\''')
     content.append(f'''                    & \\node [text centered] (xf) {{{output_var}}};          & \\\\''')
     content.append('  };')
+    
+    # Pre-calculate labels to avoid backslashes in f-strings
+    doa_to_uid_lbl = edge_labels.get('doa_to_uid', 'DoAs')
+    uid_no_lbl = edge_labels.get('uid_no', 'no')
+    uid_to_track_lbl = edge_labels.get('uid_to_track', 'DoA')
+    track_to_pesos_lbl = edge_labels.get('track_to_pesos', 'DoA$_{\\mathrm{T}}$')
+    pesos_to_filtrado_lbl = edge_labels.get('pesos_to_filtrado', '\\textbf{w}')
+    
     content.append('  \\begin{scope} [every path/.style=line]')
     content.append('    \\path (x)        --    (doa);')
-    content.append(f'''    \\path (doa)      --    node [near start] {{{edge_labels.get('doa_to_uid', 'DoAs')}}} (uiddes);''')
+    content.append(f'''    \\path (doa)      --    node [near start] {{{doa_to_uid_lbl}}} (uiddes);''')
     content.append('    \\path (tra)      --    (uiddes);')
-    content.append(f'''    \\path (uiddes)   --++  (-3,0) node [near start] {{{edge_labels.get('uid_no', 'no')}}} |- (null1);''')
-    content.append(f'''    \\path (uiddes)   --    node [near start] {{{edge_labels.get('uid_to_track', 'DoA')}}} (track);''')
-    content.append(f'''    \\path (track)    --    node [near start] {{{edge_labels.get('track_to_pesos', 'DoA$_{\\mathrm{T}}$')}}} (pesos);''')
-    content.append(f'''    \\path (pesos)    --    node [near start] {{{edge_labels.get('pesos_to_filtrado', '\\textbf{w}')}}} (filtrado);''')
+    content.append(f'''    \\path (uiddes)   --++  (-3,0) node [near start] {{{uid_no_lbl}}} |- (null1);''')
+    content.append(f'''    \\path (uiddes)   --    node [near start] {{{uid_to_track_lbl}}} (track);''')
+    content.append(f'''    \\path (track)    --    node [near start] {{{track_to_pesos_lbl}}} (pesos);''')
+    content.append(f'''    \\path (pesos)    --    node [near start] {{{pesos_to_filtrado_lbl}}} (filtrado);''')
     content.append('    \\path (filtrado) --    (xf);')
     content.append('  \\end{scope}')
     content.append('  \\node (leyend) at (7.5, 5){')
@@ -65,4 +70,3 @@ def generate_doa_diagram(slide = None):
     content.append('\\end{adjustbox}')
     content.append('\\end{center}')
     return content
-

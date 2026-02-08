@@ -1,6 +1,3 @@
-# Source Generated with Decompyle++
-# File: venn_diagram.cpython-312.pyc (Python 3.12)
-
 '''
 Scene 26: Venn Diagram
 A 3-circle overlapping Venn diagram using TikZ.
@@ -12,14 +9,14 @@ def generate_venn_diagram(slide = None):
     '''Generate Venn diagram scene with optimized text fit and padding.'''
     data = slide.get('content', { })
     center_text = data.get('center', 'Intersection')
-    circles = data.get('circles', [
+    circles = list(data.get('circles', [
         'Category A',
         'Category B',
-        'Category C'])
-    if len(circles) < 3:
-        circles.append(f'''Category {len(circles) + 1}''')
-        if len(circles) < 3:
-            continue
+        'Category C']))
+    
+    # Ensure minimum 3 circles
+    while len(circles) < 3:
+        circles.append(f"Category {len(circles) + 1}")
     
     def get_style(text = None, is_center = None):
         length = len(text)
@@ -68,4 +65,3 @@ def generate_venn_diagram(slide = None):
     content.append('\\end{adjustbox}')
     content.append('\\end{center}')
     return content
-

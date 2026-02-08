@@ -4,6 +4,15 @@ No LLMs. No OpenAI. Embeddings + similarity search only.
 """
 
 import os
+
+# 🚀 Disable progress bars to avoid BrokenPipeError when piping output
+os.environ["TQDM_DISABLE"] = "1"
+try:
+    import transformers.utils.logging as tf_logging
+    tf_logging.disable_progress_bar()
+except ImportError:
+    pass
+
 from llama_index.core import (
     VectorStoreIndex,
     SimpleDirectoryReader,
