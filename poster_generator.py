@@ -199,7 +199,8 @@ IMPORTANT:
             
     except Exception as e:
         print(f"✗ API error: {e}")
-        return create_fallback(topic)
+        # RE-RAISE so the UI can catch it and show a proper message
+        raise e
 
 def create_fallback(topic: str) -> Dict[str, Any]:
     """Fallback when shit fails"""

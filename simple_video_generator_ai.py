@@ -927,7 +927,7 @@ async def generate_video_from_prompt(prompt: str, output_video: str = "output.mp
 
     except Exception as e:
         print(f"❌ Failed to generate presentation: {e}")
-        return
+        raise e
     
     # 2. Optionally save JSON
     if save_json:

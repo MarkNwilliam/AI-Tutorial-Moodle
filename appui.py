@@ -11,6 +11,7 @@ import sys
 import tempfile
 import asyncio
 import shutil
+import hashlib
 
 # 🚀 SILENCE BROKEN PIPE ERRORS (for | head -100 etc.)
 # This ensures that even if stdout/stderr is closed, the app doesn't crash.
@@ -42,6 +43,11 @@ st.set_page_config(
     page_icon="📊",
     layout="wide"
 )
+
+def is_gemini_overloaded(e: Exception) -> bool:
+    """Check if the error is a Gemini 503/overload error"""
+    err_str = str(e).lower()
+    return "503" in err_str or "overloaded" in err_str or "unavailable" in err_str
 
 # Custom CSS
 st.markdown("""
@@ -154,10 +160,25 @@ if uploaded_files:
     
     st.markdown("---")
     
-    # RAG EXTRACTION BUTTON
-    st.markdown("### 🧠 Extract Content with RAG")
-    if st.button("🔍 Extract Key Information from Documents", type="secondary", use_container_width=True, key="rag_extract_btn"):
-        with st.spinner("🔨 Processing documents with RAG..."):
+    # --- AUTO RAG LOGIC ---
+    # Create a hash of currently uploaded files to detect changes
+    file_info = []
+    for f in uploaded_files:
+        file_info.append(f"{f.name}_{f.size}")
+    current_files_hash = hashlib.md5("".join(file_info).encode()).hexdigest()
+    
+    # Initialize session state if not present
+    if 'last_files_hash' not in st.session_state:
+        st.session_state['last_files_hash'] = None
+    if 'rag_success' not in st.session_state:
+        st.session_state['rag_success'] = False
+        
+    # If hash changed, trigger RAG automatically
+    if current_files_hash != st.session_state['last_files_hash']:
+        st.session_state['rag_success'] = False # Reset status
+        st.session_state['extracted_content'] = None # Clear old content
+        
+        with st.spinner("🧠 Automatically extracting key information from documents..."):
             try:
                 from rag_system import DocumentRAG
                 
@@ -178,7 +199,6 @@ if uploaded_files:
                 rag.create_index(documents)
                 
                 # Query for relevant chunks
-                st.info("🔍 Retrieving relevant information...")
                 queries = {
                     'Title': "What is the main title or topic of this research?",
                     'Introduction': "What is the introduction or overview?",
@@ -188,35 +208,39 @@ if uploaded_files:
                 }
                 
                 extracted = {}
-                
-                # Query and store results (no display)
                 for section, question in queries.items():
                     results = rag.query(question, top_k=3)
-                    # Store best match
                     if results:
                         extracted[section.lower()] = results[0]['text']
                 
-                # Store in session state for video generation
+                # Store in session state
                 st.session_state['extracted_content'] = extracted
-                st.success("✅ Information retrieved and ready for poster/video generation!")
+                st.session_state['last_files_hash'] = current_files_hash
+                st.session_state['rag_success'] = True
+                st.success("✅ Context extracted automatically!")
                 
                 # Clean up temp files
                 for tmp_file in temp_files:
-                    try:
-                        os.remove(tmp_file)
-                    except:
-                        pass
+                    try: os.remove(tmp_file)
+                    except: pass
                         
-            except ImportError as e:
-                st.error(f"❌ Import error: {e}")
-                import traceback
-                st.code(traceback.format_exc())
             except Exception as e:
-                st.error(f"❌ Error: {e}")
-                import traceback
-                st.code(traceback.format_exc())
+                st.error(f"❌ Auto-RAG Error: {e}")
+                st.session_state['last_files_hash'] = current_files_hash # Prevent infinite loop on failure
+                st.session_state['rag_success'] = False
+    
+    elif st.session_state['rag_success']:
+        st.info("💡 Document context is ready for generation.")
     
     st.markdown("---")
+else:
+    # Clear state if no files
+    if 'last_files_hash' in st.session_state:
+        st.session_state['last_files_hash'] = None
+    if 'rag_success' in st.session_state:
+        st.session_state['rag_success'] = False
+    if 'extracted_content' in st.session_state:
+        st.session_state['extracted_content'] = None
 
 st.markdown("## 📝 Enter Your Research Topic or Question")
 
@@ -228,12 +252,19 @@ topic = st.text_area(
     key="topic_input"
 )
 
+# Logic for enabling generate button:
+# 1. Topic must be entered
+# 2. If documents uploaded, RAG must be successful
+can_generate = bool(topic)
+if uploaded_files and not st.session_state.get('rag_success', False):
+    can_generate = False
+
 col1, col2, col3 = st.columns([1, 2, 1])
 with col2:
     generate_btn = st.button(
         "🚀 Generate Content",
         type="primary",
-        disabled=not topic,
+        disabled=not can_generate,
         use_container_width=True,
         key="generate_btn"
     )
@@ -360,7 +391,10 @@ Now, using this context: {topic}"""
             st.error(f"❌ Poster generation not available: {e}")
             st.info("Make sure context_poster.py is in the same directory")
         except Exception as e:
-            st.error(f"❌ Poster generation failed: {e}")
+            if is_gemini_overloaded(e):
+                st.error("🚀 Gemini is currently overloaded with requests. Please wait a few seconds and try clicking 'Generate' again!")
+            else:
+                st.error(f"❌ Poster generation failed: {e}")
             import traceback
             st.code(traceback.format_exc())
     
@@ -409,7 +443,10 @@ Now, using this context: {topic}"""
             st.error(f"❌ Video generation not available: {e}")
             st.info("Make sure simple_video_generator_ai.py is in the same directory")
         except Exception as e:
-            st.error(f"❌ Video generation failed: {e}")
+            if is_gemini_overloaded(e):
+                st.error("🚀 Gemini is currently overloaded with requests. Please wait a few seconds and try clicking 'Generate' again!")
+            else:
+                st.error(f"❌ Video generation failed: {e}")
             import traceback
             st.code(traceback.format_exc())
     
