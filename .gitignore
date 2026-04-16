@@ -1,76 +1,67 @@
-# Virtual Environment
-venv/
-env/
-ENV/
-.venv/
 
+# !example.json
+# !template.json
+# Debug files
+# Environment variables
+# Generated PDFs and LaTeX source
+# IDE
+# JSON data files (keep only templates/examples if needed)
+# LaTeX temporary files
+# Media files
+# OS
 # Python Cache
-__pycache__/
-*.py[cod]
+# Specific large files
+# Temporary directories
+# Test directories
+# Uncomment to keep specific JSON templates:
+# Virtual Environment
 *$py.class
-*.so
+*.aux
 *.egg
 *.egg-info/
-dist/
-build/
-
-# Environment variables
-.env
-.env.local
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# OS
-.DS_Store
-Thumbs.db
-
-# LaTeX temporary files
-*.aux
+*.jpeg
+*.jpg
+*.json
 *.log
+*.mp3
+*.mp4
 *.nav
 *.out
+*.pdf
+*.png
+*.py[cod]
 *.snm
+*.so
+*.swo
+*.swp
+*.tex
 *.toc
 *.vrb
-
-# Generated PDFs and LaTeX source
-*.pdf
-*.tex
-
-# Media files
-*.mp4
-*.mp3
-*.png
-*.jpg
-*.jpeg
-
-# JSON data files (keep only templates/examples if needed)
-*.json
-# Uncomment to keep specific JSON templates:
-# !template.json
-# !example.json
-
-# Temporary directories
+*_raw*.txt
+.DS_Store
+.env
+.env.local
+.idea/
+.venv/
+.vscode/
+ENV/
+MY_SERVER_DETAILS.txt
+PRODUCTION_CONFIG.md
+Thumbs.db
+__pycache__/
+build/
+debug_*.json
+debug_*.txt
+dist/
+downloaded_images/
+env/
+generated_video.mp4MY_SERVER_DETAILS.txt
+output/
+poster_data.json
+pycdc
 temp/
-tmp/
 temp_audio/
 temp_video_assets/
-downloaded_images/
-output/
-
-# Debug files
-debug_*.txt
-debug_*.json
-*_raw*.txt
-
-# Test directories
 tests/
-
-# Specific large files
-pycdc
-poster_data.json
-generated_video.mp4
+tmp/
+venv/
